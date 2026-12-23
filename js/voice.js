@@ -1,0 +1,34 @@
+/* Ears and mouth, using what the browser has. No sound is ever stored: only the words, the loudness while speaking, and the time. */
+const Voice = (() => { const mode = 'speechSynthesis' in window ? 'browser' : 'none'; let talking = 0, job = 0;
+  const PANEL = [{n: 'Chairperson', pitch: .92}, {n: 'Banking member', pitch: 1.08}, {n: 'Panel member', pitch: 1}];
+  const voices = () => { const v = speechSynthesis.getVoices(), en = v.filter(x => /^en/i.test(x.lang)); return [...en.filter(x => /IN/i.test(x.lang)), ...en.filter(x => /GB/i.test(x.lang)), ...en] }; if (mode === 'browser') speechSynthesis.getVoices();
+  const bySynth = (text, who, rate, onword) => new Promise((ok, no) => { const vs = voices(), parts = text.match(/[^.?!]+[.?!]*\s*/g) || [text], me = job; let i = 0, at = 0, started = false; const guard = setTimeout(() => { if (!started) { speechSynthesis.cancel(); no(new Error('silent')) } }, 4000);
+    const next = () => { if (me !== job) return ok(); if (i >= parts.length) return ok(); const s = parts[i++], u = new SpeechSynthesisUtterance(s), off = at; at += s.length; const v = vs[who % Math.max(1, Math.min(3, vs.length))]; if (v) u.voice = v; u.lang = v?.lang || 'en-IN'; u.pitch = PANEL[who].pitch; u.rate = rate; u.onstart = () => { started = true; clearTimeout(guard); talking = 1 }; u.onboundary = e => onword?.(off + e.charIndex); u.onend = next; u.onerror = e => { clearTimeout(guard); /interrupted|canceled/.test(e.error) ? ok() : no(e) }; speechSynthesis.speak(u) }; speechSynthesis.cancel(); next() });
+  return {PANEL, get talking() { return !!talking },
+    async say(text, who = 0, onword) { const me = ++job; if (mode === 'none') throw new Error('none'); talking = 1; try { await bySynth(text, who, Store.s.set.rate || 1, onword) } finally { if (me === job) talking = 0 } },
+    stop() { job++; talking = 0; try { speechSynthesis.cancel() } catch {} },
+    level() { if (!talking) return 0; const t = performance.now() / 1000; return clamp(.34 + .3 * Math.sin(t * 9.1) * Math.sin(t * 3.7) + .22 * Math.sin(t * 17.3), 0, 1) } } })();
+
+/* On phones only one thing can use the microphone at a time, so there it is left to speech to text. On computers the loudness is measured as well, which gives pauses. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const Mic = (() => { const solo = PHONE && !!SR; let stream = null, ctx, an, buf, sm = 0, ok = false, hint = 0; const live = () => solo ? ok : !!stream?.getAudioTracks().some(t => t.readyState === 'live');
+  const raw = () => { if (!an) return 0; an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length) };
+  return {solo, get live() { return live() },
+    async open() { if (live()) { ctx?.resume(); return } this.close(); stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); if (solo) { stream.getTracks().forEach(t => t.stop()); stream = null; ok = true; await wait(250); return } ctx = new AudioContext; await ctx.resume(); an = ctx.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(1024); ctx.createMediaStreamSource(stream).connect(an); /* a fresh microphone needs a moment before sound arrives */ for (let i = 0; i < 24 && raw() === 0; i++) await wait(50); await wait(150) },
+    /* a phone call or another app can take the microphone away, so check it before every answer */
+    async wake() { if (solo && ok) return; const t = stream?.getAudioTracks()[0]; if (t?.readyState === 'live' && !t.muted) { await ctx?.resume(); return } this.close(); return this.open() },
+    close() { stream?.getTracks().forEach(t => t.stop()); stream = null; an = null; ok = false; ctx?.close().catch(() => {}); ctx = null },
+    /* new words arrived: used as a sign of life when loudness cannot be measured */
+    hear() { hint = performance.now() }, level() { const v = solo ? (performance.now() - hint < 1400 ? .3 + .25 * Math.abs(Math.sin(performance.now() / 130)) : 0) : clamp(Math.sqrt(raw()) * 2.1 - .12, 0, 1); sm += (v - sm) * .4; return sm },
+    /* times one answer and notes its loudness ten times a second. Keeps no sound */
+    listen(onEnd) { const lv = [], tr = stream?.getAudioTracks()[0], t0 = performance.now(), tick = solo ? 0 : setInterval(() => lv.push(+raw().toFixed(4)), 100); let over = false; tr?.addEventListener('ended', () => over || onEnd?.(), {once: true}); return {get secs() { return (performance.now() - t0) / 1000 }, stop() { over = true; clearInterval(tick); return {dur: (performance.now() - t0) / 1000, lv} }} } } })();
+
+/* Speech to text. Resolves to '' when it is not available, and the candidate can type the words before the report. */
+const Words = (() => { /* phones send the same sentence again as it grows, so a longer version replaces the shorter one */
+  const tidy = (a, phone) => { const o = []; for (const s of a.map(x => x.trim()).filter(Boolean)) { const l = o.at(-1); if (phone && l && s.toLowerCase().startsWith(l.toLowerCase())) o[o.length - 1] = s; else if (!(phone && l && l.toLowerCase().startsWith(s.toLowerCase()))) o.push(s) } return o.join(' ') };
+  return {can: !!SR, tidy,
+    start(onText) { if (!SR) return {dead: 'none', stop: async () => ''}; let done = '', cur = '', on = true, dead = '', cf = [], t0 = 0, quick = 0, ended = () => {}; const text = () => (done + ' ' + cur).replace(/\s+/g, ' ').trim(), r = new SR; r.lang = Store.s.set.lang; r.continuous = true; r.interimResults = true;
+      r.onresult = e => { const a = [...e.results], fin = a.filter(x => x.isFinal), part = a.filter(x => !x.isFinal).map(x => x[0].transcript); cur = PHONE ? tidy([...fin.map(x => x[0].transcript), ...part.slice(-1)], true) : [...fin.map(x => x[0].transcript), ...part].join(' '); for (const x of a.slice(e.resultIndex)) if (x.isFinal && x[0].confidence) cf.push(x[0].confidence); quick = 0; Mic.hear(); onText?.(text()) };
+      r.onspeechstart = () => Mic.hear(); r.onerror = e => { if (/not-allowed|audio-capture|service|network/.test(e.error)) { dead = e.error; on = false } }; r.onstart = () => { t0 = performance.now() };
+      r.onend = () => { done = text(); cur = ''; if (!on) return ended(); if (performance.now() - t0 < 400 && ++quick > 5) { dead = 'busy'; on = false; return } setTimeout(() => { if (on) try { r.start() } catch {} else ended() }, PHONE ? 120 : 0) }; try { r.start() } catch { dead = 'off' }
+      return {get dead() { return dead }, get conf() { return cf.length ? +(cf.reduce((a, b) => a + b, 0) / cf.length).toFixed(2) : null }, stop: () => new Promise(ok => { on = false; ended = () => ok(text()); try { r.stop() } catch {} setTimeout(() => ok(text()), dead ? 0 : 1500) })} } } })();
