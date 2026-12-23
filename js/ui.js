@@ -14,6 +14,8 @@ const settle = r => requestAnimationFrame(() => requestAnimationFrame(() => { $$
 let toastT; const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600) };
 /* longer words on wide screens, shorter ones on a phone */
 const lg = (a, b) => `<span class="on-lg">${a}</span><span class="on-sm">${b}</span>`;
+/* the first name to show: from the Google account, or from the part of the email before the numbers and the surname */
+const firstName = (name, email) => { const w = (/\p{L}/u.test(name || '') && !name.includes('@') ? name : String(email || '').split('@')[0]).split(/[^\p{L}\p{M}]+/u).find(Boolean) || '', s = w.replace(/(?<=.{3})prasad$/i, ''); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : '' };
 const plural = (n, w) => `${n.toLocaleString('en-IN')} ${w}${n === 1 ? '' : 's'}`, clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, nd = t => new Date(t).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'});

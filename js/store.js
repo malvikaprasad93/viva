@@ -22,7 +22,7 @@ const Store = (() => {
   const mainOf = () => { const {tests, talks, ...m} = S; return JSON.stringify(m) };
 
   const work = async full => { if (who !== 'main' || !me) return; const u = me.uid, same = () => who === 'main' && me?.uid === u, halt = () => { if (!same()) throw {code: 'left'} }; if (!full && !waiting()) return state('ok'); state('busy'); const was = full && mainOf(); let c = 0;
-    try { if (full) { const x = await Cloud.user(); halt(); if (!x || x.uid !== u) { state('out'); return dispatchEvent(new Event('viva-out')) } }
+    try { if (full) { const x = await Cloud.user(); halt(); if (!x || x.uid !== u) { state('out'); return dispatchEvent(new Event('viva-out')) } if (x.name && x.name !== me.name) { me.name = x.name; put(localStorage, 'viva-user', JSON.stringify(me)); dispatchEvent(new Event('viva-state')) } }
       if (full || D.m) { const m = D.m, rev = Math.random().toString(36).slice(2); let wrote = false, seen = D.rev; await Cloud.main(u, r => { halt(); if (r && r.rev !== D.rev) { merge(JSON.parse(r.j)); seen = r.rev } wrote = !!m || !r; return wrote ? {j: mainOf(), rev} : null }); halt(); D.rev = wrote ? rev : seen; if (D.m === m) D.m = 0 }
       if (full) for (const l of L) { const a = await Cloud.list(u, l, D.since[l]); halt(); c += join(l, a.map(x => JSON.parse(x.j))); const t = Math.max(0, ...a.map(x => x.at)); if (t) D.since[l] = Math.max(D.since[l] || 0, t - 12e4) }
       for (const l of L) for (const [id, k] of Object.entries(D[l])) { const x = S[l].find(y => y.id === id); await (x ? Cloud.put(u, l, id, JSON.stringify(x)) : Cloud.del(u, l, id)); halt(); if (D[l][id] === k) delete D[l][id] }
@@ -34,7 +34,7 @@ const Store = (() => {
   const day = () => S.days[dayKey()] ||= [0, 0, 0], ended = id => { S.runs[id] = {end: 1, up: Date.now()} };
   addEventListener('online', () => who === 'main' && sync(true)); addEventListener('pagehide', () => flush()); document.addEventListener('visibilitychange', () => { if (who !== 'main') return; if (document.hidden) flush(); else if (Date.now() - pulled > 15e3) sync(true) });
 
-  return {get s() { return S }, get who() { return who }, get email() { return me?.email || '' }, get state() { return st }, save, flush, sync: () => sync(true), gaps: GAP,
+  return {get s() { return S }, get who() { return who }, get email() { return me?.email || '' }, get name() { return firstName(me?.name, me?.email) }, get state() { return st }, save, flush, sync: () => sync(true), gaps: GAP,
     get where() { return st === 'ok' ? 'Saved online' : st === 'busy' ? 'Saving' : WHY[st] || '' },
     async login() { const {fresh, ...u} = await Cloud.google(); let ok = true; try { ok = await Cloud.allowed(u.uid) } catch {} if (!ok) { await Cloud.refuse(fresh).catch(() => {}); throw {code: 'not-allowed', email: u.email} } return open(u) },
     guest(again) { who = 'guest'; me = null; S = up(again ? read(sessionStorage, GKEY) : null); D = clean(); st = 'ok'; put(sessionStorage, 'viva-who', 'guest'); local() },
