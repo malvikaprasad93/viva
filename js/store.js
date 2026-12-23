@@ -47,7 +47,7 @@ const Store = (() => {
     star(id) { const on = !S.saved[id]; if (on) { S.saved[id] = Date.now(); delete S.un[id] } else { delete S.saved[id]; S.un[id] = Date.now() } save(); return on },
     /* lessons and tests that are not finished yet, newest first */
     get runs() { return Object.entries(S.runs).filter(([, r]) => !r.end).map(([id, r]) => ({id, ...r})).sort((a, b) => b.up - a.up) }, run: id => { const r = S.runs[id]; return r && !r.end ? plain({id, ...r}) : null },
-    keepRun(id, r) { S.runs[id] = {...plain(r), up: Date.now()}; for (const x of this.runs.slice(6)) ended(x.id); for (const [k, x] of Object.entries(S.runs)) if (x.end && Date.now() - x.up > 30 * DAY) delete S.runs[k]; save() }, endRun(id) { if (S.runs[id] && !S.runs[id].end) { ended(id); save() } },
+    keepRun(id, r) { S.runs[id] = {...plain(r), up: Date.now()}; for (const x of this.runs.slice(12)) ended(x.id); for (const [k, x] of Object.entries(S.runs)) if (x.end && Date.now() - x.up > 30 * DAY) delete S.runs[k]; save() }, endRun(id) { if (S.runs[id] && !S.runs[id].end) { ended(id); save() } },
     addTest(x) { x.up = Date.now(); S.tests.push(x); D.tests[x.id] = ++n; save() }, dropTest(id) { S.tests = S.tests.filter(x => x.id !== id); S.gone[id] = 1; D.tests[id] = ++n; save() },
     putTalk(x) { x.up = Date.now(); const i = S.talks.findIndex(y => y.id === x.id); if (i < 0) { S.talks.push(x); day()[2]++ } else S.talks[i] = x; D.talks[x.id] = ++n; save() },
     dropTalk(id) { const t = S.talks.find(x => x.id === id); if (!t) return; if (t.draft) day()[2] = Math.max(0, day()[2] - 1); S.talks = S.talks.filter(x => x.id !== id); S.gone[id] = 1; D.talks[id] = ++n; save() },

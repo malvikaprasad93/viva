@@ -20,7 +20,7 @@ To add a person later, add their Gmail address to the list in step 6. To remove 
 
 - Every change is kept on the device at once and sent online about a second later. With no internet it waits, and goes when the site is next open with a connection.
 - Work from two devices is joined. For each question the newest answer wins.
-- Unfinished lessons, tests and interviews can be continued on any device. The clock of a test stops while you are away.
+- Unfinished tests and interviews can be continued on any device. The clock of a test stops while you are away.
 - Log out removes the copy on that device, unless something is still waiting to be sent.
 
 ## Files
@@ -32,8 +32,10 @@ To add a person later, add their Gmail address to the list in step 6. To remove 
 | `js/store.js` | Accounts, saving, joining work from two devices |
 | `js/voice.js` | Speaking, microphone, speech to text |
 | `js/analyse.js` | The seven scores |
+| `js/tests.js` | Taking a test, its result, solutions and re-attempts |
 | `js/learn.js`, `js/interview.js`, `js/home.js`, `js/app.js` | The pages |
-| `js/questions.js` | Made from the question database. Do not edit by hand |
+| `js/questions.js` | Questions and the fixed tests of ten. Made from the question database. Do not edit by hand |
+| `css/tests.css` | Look of the topic, test and result pages. Loaded last |
 
 ## Limits
 
