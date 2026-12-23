@@ -7,14 +7,14 @@ No voice is ever stored. Only the words spoken, the scores and the timing are ke
 ## Setting up Firebase (once)
 
 1. Open https://console.firebase.google.com and create a project. Leave Google Analytics off. Stay on the free **Spark** plan.
-2. **Authentication**: Get started, choose **Email/Password**, switch it on, save.
-3. **Authentication, Users**: Add user for each person. Type any long temporary password. They set their own from the login page with "First time here, or forgot your password?".
-4. **Authentication, Settings, User actions**: untick **Enable create (sign-up)** and save. This stops strangers from making accounts, so do not skip it.
+2. **Authentication**: Get started, choose **Google**, switch it on, pick a support email, save. Leave Email/Password off.
+3. **Authentication, Settings, Authorised domains**: add the address of the website, such as `yourname.github.io`.
+4. **Authentication, Settings, User actions**: keep **Enable create (sign-up)** ticked. Google login needs it. The allowed list in step 6 decides who can save.
 5. **Firestore Database**: Create database, Standard edition, location **asia-south1 (Mumbai)**, production mode.
-6. **Firestore Database, Rules**: replace everything with the text of `firestore.rules` and publish.
+6. **Firestore Database, Rules**: replace everything with the text of `firestore.rules`, put the real Gmail addresses in the list in small letters, and publish. Do not put real addresses in the file here, because it is public.
 7. **Project settings, Your apps**: add a Web app (`</>`) and copy its config values into `js/config.js`. These values are not secret.
 
-To add a person later, repeat step 3. To remove one, delete the user in Authentication, Users.
+To add a person later, add their Gmail address to the list in step 6. To remove one, take the address out.
 
 ## How saving works
 

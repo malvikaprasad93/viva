@@ -28,7 +28,7 @@ const Store = (() => {
       for (const l of L) for (const [id, k] of Object.entries(D[l])) { const x = S[l].find(y => y.id === id); await (x ? Cloud.put(u, l, id, JSON.stringify(x)) : Cloud.del(u, l, id)); halt(); if (D[l][id] === k) delete D[l][id] }
       if (full) pulled = Date.now(); local(); warned = false; state(waiting() ? 'busy' : 'ok'); if (waiting()) later(); if (full && (c || was !== mainOf())) dispatchEvent(new Event('viva-sync'))
     } catch (e) { if (e?.code === 'left' || !same()) return; local(); const k = String(e?.code || ''); if (!k) console.error(e); state(/permission/.test(k) ? 'denied' : /exhausted/.test(k) ? 'full' : 'wait'); if (!warned) { warned = true; toast(WHY[st]) } later(st === 'wait' ? 2e4 : 3e5) } };
-  const WHY = {wait: 'No internet right now. Your work is kept on this device and will be sent later.', denied: 'This account is not allowed to save yet. Your work is kept on this device.', full: 'The free daily limit is used up. Your work is kept on this device and will be sent tomorrow.'};
+  const WHY = {wait: 'No internet right now. Your work is kept on this device and will be sent later.', denied: 'This Google account is not on the allowed list. Your work is kept on this device.', full: 'The free daily limit is used up. Your work is kept on this device and will be sent tomorrow.'};
   const sync = full => job = job.then(() => work(full)), flush = () => { clearTimeout(tm); return who === 'main' && waiting() ? sync() : job };
   const open = u => { who = 'main'; me = u; const v = read(localStorage, kS()); S = up(v); D = v ? {...clean(), ...read(localStorage, kD())} : clean(); n = Date.now(); st = 'ok'; pulled = 0; put(localStorage, 'viva-user', JSON.stringify(u)); drop(sessionStorage, 'viva-who'); return Promise.race([sync(true), wait(6000)]) };
   const day = () => S.days[dayKey()] ||= [0, 0, 0], ended = id => { S.runs[id] = {end: 1, up: Date.now()} };
@@ -36,7 +36,7 @@ const Store = (() => {
 
   return {get s() { return S }, get who() { return who }, get email() { return me?.email || '' }, get state() { return st }, save, flush, sync: () => sync(true), gaps: GAP,
     get where() { return st === 'ok' ? 'Saved online' : st === 'busy' ? 'Saving' : WHY[st] || '' },
-    async login(email, pw) { return open(await Cloud.login(email, pw)) },
+    async login() { const {fresh, ...u} = await Cloud.google(); let ok = true; try { ok = await Cloud.allowed(u.uid) } catch {} if (!ok) { await Cloud.refuse(fresh).catch(() => {}); throw {code: 'not-allowed', email: u.email} } return open(u) },
     guest(again) { who = 'guest'; me = null; S = up(again ? read(sessionStorage, GKEY) : null); D = clean(); st = 'ok'; put(sessionStorage, 'viva-who', 'guest'); local() },
     async resume() { if ((() => { try { return sessionStorage.getItem('viva-who') } catch {} })() === 'guest') return this.guest(true); const u = read(localStorage, 'viva-user'); if (u?.uid) await open(u) },
     /* the copy on this device is removed at log out, unless something still has to be sent */
