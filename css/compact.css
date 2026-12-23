@@ -99,3 +99,5 @@ details.qa summary{padding:11px 0}.score{margin-block:4px 22px;gap:clamp(20px,3v
 @media(max-width:760px){.g4 .tc .btn{grid-column:2;justify-self:end}}
 .ggbsheet .note{max-width:none}
 @media(min-width:761px){.g4 .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phones: on the homepage the two main buttons sit below the globe */
+@media(max-width:760px){.hero .ht{display:contents}.hero .hg{order:1;transform:none}.hero .hb{order:2;margin-top:20px;position:relative;z-index:1}}
