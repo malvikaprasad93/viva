@@ -2,7 +2,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0f1116);--wash:light-dark(#f5f5f2,#181b22);--ink:light-dark(#15171e,#f1f2f5);--soft:light-dark(#5a5e6a,#a6abb8);--line:light-dark(#e5e5df,#2b2f39);--card:light-dark(#fff,#181b22);
 --learn:light-dark(#2b50dc,#93aaff);--learn-t:light-dark(#e7ecff,#1a2242);--talk:light-dark(#cf3f1b,#ff9272);--talk-t:light-dark(#fee8e0,#3b1e15);--on:light-dark(#fff,#10131b);
---ok:light-dark(#197046,#7bd8a8);--ok-t:light-dark(#e2f3ea,#15301f);--no:light-dark(#b52d24,#ff9d94);--no-t:light-dark(#fce7e4,#3a1a17);
+--ok:light-dark(#187a4e,#8fdcb5);--ok-t:light-dark(#e0f7ec,#17301f);--ok-m:light-dark(#94dfbc,#4d9a76);--no:light-dark(#bf3b4f,#ffa9b3);--no-t:light-dark(#fdecef,#38191f);--no-m:light-dark(#f8b0bc,#a85b67);--am-m:light-dark(#f9dc92,#96793a);
 --am:light-dark(#e3a008,#f5c451);--am-i:light-dark(#8a5a00,#ffd479);--am-t:light-dark(#fff2cf,#3b2f10);--h1:light-dark(#14235f,#dfe6ff);--h2:light-dark(#2342b4,#b3c3ff);--a:var(--learn);--a-t:var(--learn-t);--out:cubic-bezier(.2,.8,.2,1);--r:20px;--pad:max(20px,5vw)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:90px;overflow-x:clip;scrollbar-gutter:stable}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
