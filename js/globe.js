@@ -1,6 +1,6 @@
 /* The globe: a pearl sphere with one raised dot for every question. Dots turn blue when a question is known and vermilion when it was answered aloud.
    Small WebGL2 program, no library. globe(canvas, {state: i => 0|1|2}) */
-function globe(cv, {n = 1200, state = () => 0} = {}) {
+function globe(cv, {n = Q.length, state = () => 0} = {}) {
   const gl = cv.getContext('webgl2', {antialias: true, alpha: true, premultipliedAlpha: true}); if (!gl) { cv.classList.add('flat'); return () => {} }
   const mk = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, '#version 300 es\nprecision highp float;' + s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x) } gl.linkProgram(p); return new Proxy({p}, {get: (o, k) => k === 'p' ? p : o[k] ??= gl.getUniformLocation(p, k)}) };
   const LIT = `vec3 L=normalize(vec3(-.5+uP.x*.35,.72-uP.y*.25,.75));`;
