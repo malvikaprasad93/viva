@@ -20,7 +20,7 @@ To add a person later, add their Gmail address to the list in step 6. To remove 
 
 - Every change is kept on the device at once and sent online about a second later. With no internet it waits, and goes when the site is next open with a connection.
 - Work from two devices is joined. For each question the newest answer wins.
-- Unfinished tests and interviews can be continued on any device. The clock of a test stops while you are away.
+- Unfinished topic tests (Resume in the list of tests) and interviews can be continued on any device. The clock of a test stops while you are away.
 - Log out removes the copy on that device, unless something is still waiting to be sent.
 
 ## Files
