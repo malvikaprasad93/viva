@@ -91,3 +91,4 @@ details.qa summary{padding:11px 0}.score{margin-block:4px 22px;gap:clamp(20px,3v
 /* the Next button: a little higher on every screen. On phones it floats on the right, near the thumb, and Back stays on the left */
 .dock{padding-bottom:max(22px,env(safe-area-inset-bottom))}#after{scroll-margin-bottom:110px}
 @media(max-width:760px){.dock{padding:34px var(--pad) calc(62px + env(safe-area-inset-bottom));background:linear-gradient(#0000,var(--bg) 42%);backdrop-filter:none;pointer-events:none}.dock .btn{pointer-events:auto;min-height:52px;padding-inline:24px;font-size:16px;flex:none}.dock .btn:last-child{margin-left:auto;min-width:150px;box-shadow:0 10px 26px color-mix(in srgb,var(--a) 32%,transparent)}.dock .btn.g{background:var(--bg)}.play{padding-bottom:180px}.wd{padding-bottom:150px}#after{scroll-margin-bottom:150px}#cont{justify-self:end!important;min-height:52px;min-width:150px;margin-top:6px}}
+.segs2 .did{background:var(--a)}
