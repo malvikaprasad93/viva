@@ -1,8 +1,8 @@
-/* Connects the site to your Firebase project. Paste the values from Firebase: Project settings, Your apps, Config.
-   These values are not secret. Your data is protected by the login and by firestore.rules. */
+/* Connects the site to its Firebase project. These values are not secret.
+   Saved data is protected by the login and by firestore.rules. */
 window.VIVA_FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: 'AIzaSyCF8FBOOp2tGkBFpP2MTffPuGlfh-If5k0',
+  authDomain: 'rrb-po-3852a.firebaseapp.com',
+  projectId: 'rrb-po-3852a',
+  appId: '1:986025063072:web:5996fccbeecf43bf99cfc5'
 };

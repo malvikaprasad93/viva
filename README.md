@@ -9,12 +9,12 @@ No voice is ever stored. Only the words spoken, the scores and the timing are ke
 1. Open https://console.firebase.google.com and create a project. Leave Google Analytics off. Stay on the free **Spark** plan.
 2. **Authentication**: Get started, choose **Email/Password**, switch it on, save.
 3. **Authentication, Users**: Add user for each person. Type any long temporary password. They set their own from the login page with "First time here, or forgot your password?".
-4. **Authentication, Settings, User actions**: switch off sign-up, if the option is shown.
+4. **Authentication, Settings, User actions**: untick **Enable create (sign-up)** and save. This stops strangers from making accounts, so do not skip it.
 5. **Firestore Database**: Create database, Standard edition, location **asia-south1 (Mumbai)**, production mode.
-6. **Firestore Database, Rules**: paste everything from `firestore.rules`, put the real email addresses in the list in small letters, and publish. Do not put real addresses in the file here, because it is public.
+6. **Firestore Database, Rules**: replace everything with the text of `firestore.rules` and publish.
 7. **Project settings, Your apps**: add a Web app (`</>`) and copy its config values into `js/config.js`. These values are not secret.
 
-To add a person later, repeat steps 3 and 6. To remove one, delete the user and take the address out of the rules.
+To add a person later, repeat step 3. To remove one, delete the user in Authentication, Users.
 
 ## How saving works
 

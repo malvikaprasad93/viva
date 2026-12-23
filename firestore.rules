@@ -1,23 +1,20 @@
 rules_version = '2';
-// Who may save data: only the people listed here, and each person only their own.
-// Put the real email addresses in the Firebase website, not in this file, because this file is public.
+// Each logged-in person can read and save only their own data. Everyone else is refused.
+// Accounts are added by the owner only: sign-up is switched off in Authentication, Settings, User actions.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function member() {
-      return request.auth != null && request.auth.token.email in [
-        'first.person@example.com',
-        'second.person@example.com'
-      ];
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
     function small() {
       return request.resource.data.keys().hasOnly(['j', 'rev', 'at']) && request.resource.data.j is string && request.resource.data.j.size() < 900000;
     }
     match /users/{uid} {
-      allow read, delete: if member() && request.auth.uid == uid;
-      allow create, update: if member() && request.auth.uid == uid && small();
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && small();
       match /{kind}/{id} {
-        allow read, delete: if member() && request.auth.uid == uid;
-        allow create, update: if member() && request.auth.uid == uid && kind in ['tests', 'talks'] && small();
+        allow read, delete: if mine(uid);
+        allow create, update: if mine(uid) && kind in ['tests', 'talks'] && small();
       }
     }
   }
