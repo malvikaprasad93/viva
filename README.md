@@ -33,7 +33,7 @@ To add a person later, add their Gmail address to the list in step 6. To remove 
 | `js/voice.js` | Speaking, microphone, speech to text |
 | `js/analyse.js` | The seven scores |
 | `js/tests.js` | Taking a test, its result, solutions and re-attempts |
-| `js/learn.js`, `js/interview.js`, `js/home.js`, `js/app.js` | The pages |
+| `js/learn.js`, `js/interview.js`, `js/login.js` (with `css/login.css`), `js/home.js`, `js/app.js` | The pages |
 | `js/questions.js` | Questions and the fixed tests of ten. Made from the question database. Do not edit by hand |
 | `css/tests.css` | Look of the topic, test and result pages. Loaded last |
 
