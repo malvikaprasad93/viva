@@ -15,6 +15,7 @@ body:has(.pg-learn){--bg:light-dark(#f5f7fc,#0e1016)}
 .zsoon{display:grid;grid-template-columns:29px minmax(0,1fr);gap:11px;align-items:center;min-height:70px;padding:12px 13px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line)}.zsoon .zln{opacity:.6}.zsoon b{display:block;font-weight:500;font-size:14.5px;line-height:1.3}.zsoon small{display:block;line-height:1.4;margin-top:1px}
 /* a module: a heading above each part, and the note on what changed since the PDF */
 .zph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 4px;padding-bottom:7px;border-bottom:1px solid var(--line)}.zpart:first-of-type .zph{margin-top:14px}.zph h2{font-size:17px;font-weight:650;letter-spacing:-.018em}.zph+.zrows .zrow:first-child{border-top:0}
+.exp p+p{margin-top:9px}.model+.model{margin-top:8px}
 .upd{margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--am-t)}.upd h3{font-size:14px;font-weight:650;color:var(--am-i);margin:0 0 2px}.upd p{margin:0;font-size:15px;line-height:1.5}
 .zmores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.zmore{display:flex;gap:11px;align-items:center;padding:12px 13px;border-radius:11px;background:var(--card);box-shadow:var(--sh);text-decoration:none;transition:transform .25s var(--out),box-shadow .25s}.zmore:hover{transform:translateY(-2px);box-shadow:var(--sh2)}.zmore .ic{color:var(--a)}.zmore b,.zmore small{display:block;line-height:1.35}.zmore b{font-weight:500;font-size:14.5px}
 /* ---------- the tests of one topic ---------- */
