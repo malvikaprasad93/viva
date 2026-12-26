@@ -36,6 +36,8 @@ To add a person later, add their Gmail address to the list in step 6. To remove 
 | `js/learn.js`, `js/interview.js`, `js/login.js` (with `css/login.css`), `js/home.js`, `js/app.js` | The pages |
 | `js/bites.js`, `js/bites-css.js` (with `css/bites.css`) | Bites: the learning cards of a module and the saved place |
 | `js/bites-data.js` | The text of the cards. Made from `database/bites`. Do not edit by hand |
+| `manifest.webmanifest`, `icon-*.png` | App name, icons and full screen, so a phone can install the site |
+| `sw.js` | Keeps a copy of the site for use without internet. Its file list is written by `tools/stamp-online.pl` |
 | `js/questions.js` | Questions and the fixed tests of ten. Made from the question database. Do not edit by hand |
 | `css/tests.css` | Look of the topic, test and result pages. Loaded last |
 

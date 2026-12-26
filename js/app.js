@@ -13,3 +13,5 @@ const App = (() => { let off = null, cur = ''; const main = $('#main'), bar = $(
   addEventListener('hashchange', go); addEventListener('resize', () => nav(parse()[0])); addEventListener('viva-sync', () => /^(home|learn|topic|set|reports|history|interview)$/.test(parse()[0]) && draw()); document.fonts?.ready.then(() => nav(parse()[0]));
   addEventListener('viva-state', () => Store.who && who()); addEventListener('viva-out', async () => { await Store.logout(true); history.replaceState(null, '', '#home'); cur = 'login'; draw(); toast('Please log in again') });
   Store.resume().then(go); return {draw} })();
+/* sw.js keeps a copy of the site, so it can be installed like an app and opened without internet */
+if ('serviceWorker' in navigator && $('link[rel=manifest]')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
