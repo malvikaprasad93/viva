@@ -10,6 +10,6 @@ const App = (() => { let off = null, cur = ''; const main = $('#main'), bar = $(
   /* hover notes on chart points */
   const tip = $('#tip'); const show = e => { const t = e.target.closest?.('[data-tip]'); if (!t) return tip.classList.remove('on'); const r = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.style.left = clamp(r.left + r.width / 2, 70, innerWidth - 70) + 'px'; tip.style.top = r.top - 8 + 'px'; tip.classList.add('on') }; document.addEventListener('pointerover', show); addEventListener('scroll', () => tip.classList.remove('on'), {passive: true});
   const top = () => document.body.dataset.top = scrollY < 30 ? 1 : 0; addEventListener('scroll', top, {passive: true}); top();
-  addEventListener('hashchange', go); addEventListener('resize', () => nav(parse()[0])); addEventListener('viva-sync', () => /^(home|learn|topic|set|reports|history|interview)$/.test(parse()[0]) && draw()); document.fonts?.ready.then(() => nav(parse()[0]));
+  addEventListener('hashchange', go); addEventListener('resize', () => nav(parse()[0])); addEventListener('viva-sync', () => !Bites.busy && /^(home|learn|topic|set|reports|history|interview)$/.test(parse()[0]) && draw()); document.fonts?.ready.then(() => nav(parse()[0]));
   addEventListener('viva-state', () => Store.who && who()); addEventListener('viva-out', async () => { await Store.logout(true); history.replaceState(null, '', '#home'); cur = 'login'; draw(); toast('Please log in again') });
   Store.resume().then(go); return {draw} })();

@@ -3,7 +3,7 @@
    Guest: starts empty every time, lasts for one tab, and never touches an account. */
 const Store = (() => {
   const GKEY = 'viva-guest', GAP = [0, 1, 3, 7, 14, 30], DAY = 864e5, L = ['tests', 'talks'];
-  const blank = () => ({v: 4, up: 0, q: {}, saved: {}, un: {}, tests: [], talks: [], runs: {}, days: {}, gone: {}, reset: 0, set: {bg: 'all', rate: 1, think: 10, limit: 90, fu: true, show: true, free: false, lang: 'en-IN'}}), up = v => { const b = blank(); return {...b, ...v, set: {...b.set, ...v?.set}} };
+  const blank = () => ({v: 4, up: 0, q: {}, saved: {}, un: {}, tests: [], talks: [], runs: {}, days: {}, gone: {}, bites: {}, reset: 0, set: {bg: 'all', rate: 1, think: 10, limit: 90, fu: true, show: true, free: false, lang: 'en-IN'}}), up = v => { const b = blank(); return {...b, ...v, set: {...b.set, ...v?.set}} };
   const clean = () => ({m: 0, tests: {}, talks: {}, since: {}, rev: ''});
   let S = blank(), D = clean(), who = null, me = null, n = 0, tm = 0, job = Promise.resolve(), st = 'ok', pulled = 0, warned = false;
   const read = (s, k) => { try { return JSON.parse(s.getItem(k)) } catch { return null } }, put = (s, k, v) => { try { s.setItem(k, v); return true } catch { return false } }, drop = (s, ...k) => { try { k.forEach(x => s.removeItem(x)) } catch {} }, plain = x => JSON.parse(JSON.stringify(x)), kS = () => 'viva-data:' + me.uid, kD = () => 'viva-wait:' + me.uid;
@@ -15,8 +15,9 @@ const Store = (() => {
 
   /* joins the online copy with this device. The newest answer to a question wins, and nothing is counted twice */
   const top = (a = {}, b = {}) => { const o = {...a}; for (const [k, v] of Object.entries(b)) if (!(k in o) || v > o[k]) o[k] = v; return o };
-  const merge = r => { r = up(r); if (r.reset > S.reset) { const f = a => a.filter(x => x.ts > r.reset); S = {...r, tests: f(S.tests), talks: f(S.talks)}; return } if (S.reset > r.reset) Object.assign(r, {q: {}, days: {}, runs: {}, gone: {}});
+  const merge = r => { r = up(r); if (r.reset > S.reset) { const f = a => a.filter(x => x.ts > r.reset); S = {...r, tests: f(S.tests), talks: f(S.talks)}; return } if (S.reset > r.reset) Object.assign(r, {q: {}, days: {}, runs: {}, gone: {}, bites: {}});
     for (const [k, v] of Object.entries(r.q)) if (!S.q[k] || v[2] > S.q[k][2]) S.q[k] = v; for (const [k, v] of Object.entries(r.days)) S.days[k] = S.days[k] ? v.map((x, i) => Math.max(x || 0, S.days[k][i] || 0)) : v; for (const [k, v] of Object.entries(r.runs)) if (!S.runs[k] || v.up > S.runs[k].up) S.runs[k] = v;
+    for (const [k, v] of Object.entries(r.bites)) { const w = S.bites[k]; if (!w || v.s > w.s || v.s === w.s && v.n > w.n) S.bites[k] = v }
     S.gone = {...r.gone, ...S.gone}; const a = top(S.saved, r.saved), b = top(S.un, r.un); for (const k in {...a, ...b}) (a[k] || 0) > (b[k] || 0) ? delete b[k] : delete a[k]; S.saved = a; S.un = b; if (r.up > S.up) { S.set = r.set; S.up = r.up; if (r.last) S.last = r.last; if (r.date) S.date = r.date } S.last ??= r.last; S.date ??= r.date; for (const l of L) S[l] = S[l].filter(x => !S.gone[x.id]) };
   const join = (l, a) => { const h = new Map(S[l].map(x => [x.id, x])); let c = 0; for (const x of a) { const y = h.get(x.id); if (S.gone[x.id] || x.ts <= S.reset) continue; if (!y || (x.up || 0) > (y.up || 0)) { h.set(x.id, x); c++ } } if (c) S[l] = [...h.values()].sort((x, y) => x.ts - y.ts); return c };
   const mainOf = () => { const {tests, talks, ...m} = S; return JSON.stringify(m) };
@@ -44,6 +45,9 @@ const Store = (() => {
     wipe() { for (const l of L) for (const x of S[l]) D[l][x.id] = ++n; S = {...blank(), set: S.set, reset: Date.now()}; save(); flush() },
     mark(id, ok) { const o = S.q[id] || [0, 0, 0, 0, 0]; S.q[id] = [o[0] + 1, o[1] + (ok ? 1 : 0), Date.now(), ok ? Math.min(5, o[3] + 1) : 0, ok ? 1 : 0]; const d = day(); d[0]++; d[1] = (d[1] || 0) + (ok ? 1 : 0); save() },
     known: id => S.q[id]?.[4] === 1, tried: id => !!S.q[id], due: () => Object.entries(S.q).filter(([, v]) => !v[4] || v[3] < 5 && Date.now() - v[2] >= GAP[v[3]] * DAY - DAY / 4).map(([k]) => k),
+    /* Bites, the learning cards: n = the furthest card finished in a module, r = how many times the whole set was finished, s = when it was last started again.
+       With two devices the latest start wins, and after the same start the furthest card wins */
+    bite: k => { const v = S.bites[k]; return {n: v?.n || 0, r: v?.r || 0} }, keepBite(k, {n: c, r}, fresh) { S.bites[k] = {n: c, r, s: fresh ? Date.now() : S.bites[k]?.s || 0}; save(); later(5000) },
     star(id) { const on = !S.saved[id]; if (on) { S.saved[id] = Date.now(); delete S.un[id] } else { delete S.saved[id]; S.un[id] = Date.now() } save(); return on },
     /* lessons and tests that are not finished yet, newest first */
     get runs() { return Object.entries(S.runs).filter(([, r]) => !r.end).map(([id, r]) => ({id, ...r})).sort((a, b) => b.up - a.up) }, run: id => { const r = S.runs[id]; return r && !r.end ? plain({id, ...r}) : null },
