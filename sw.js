@@ -1,8 +1,8 @@
 /* Keeps a copy of the site on the phone or laptop, so it opens without internet after the first visit.
    With internet, the newest version is always used. Logins and saved progress never pass through this file.
    The next two lines are written by tools/stamp-online.pl. Do not edit them by hand. */
-const VERSION = '52c978d4';
-const FILES = ['./', 'icon.svg?v=1', 'icon-32.png?v=1', 'icon-192.png?v=1', 'icon-180.png?v=1', 'manifest.webmanifest?v=1', 'css/app.css?v=77816c37', 'css/home.css?v=ea06e22a', 'css/compact.css?v=9ad11622', 'css/tests.css?v=b379bee8', 'css/bites.css?v=29a699df', 'css/login.css?v=0ff12bb3', 'js/ui.js?v=65ee6b8e', 'js/config.js?v=b0f5a25b', 'js/cloud.js?v=12cb197f', 'js/store.js?v=22d23300', 'js/globe.js?v=3d915d01', 'js/voice.js?v=b3a18c37', 'js/questions.js?v=ad9bed17', 'js/bites-data.js?v=cc9e05ca', 'js/bites-css.js?v=f09a1c28', 'js/analyse.js?v=6e7a7376', 'js/learn.js?v=19afd922', 'js/bites.js?v=a512c1ff', 'js/tests.js?v=4e71bb74', 'js/interview.js?v=b9c9c7e7', 'js/home.js?v=61aca0ca', 'js/login.js?v=4a77a587', 'js/app.js?v=955285a7'];
+const VERSION = 'a3a67c66';
+const FILES = ['./', 'icon.svg?v=1', 'icon-32.png?v=1', 'icon-192.png?v=1', 'icon-180.png?v=1', 'manifest.webmanifest?v=1', 'css/app.css?v=77816c37', 'css/home.css?v=ea06e22a', 'css/compact.css?v=9ad11622', 'css/tests.css?v=b379bee8', 'css/bites.css?v=29a699df', 'css/login.css?v=0ff12bb3', 'js/ui.js?v=65ee6b8e', 'js/config.js?v=b0f5a25b', 'js/cloud.js?v=12cb197f', 'js/store.js?v=22d23300', 'js/globe.js?v=3d915d01', 'js/voice.js?v=b3a18c37', 'js/questions.js?v=ad9bed17', 'js/bites-data.js?v=67feedb8', 'js/bites-css.js?v=f09a1c28', 'js/analyse.js?v=6e7a7376', 'js/learn.js?v=19afd922', 'js/bites.js?v=a512c1ff', 'js/tests.js?v=4e71bb74', 'js/interview.js?v=b9c9c7e7', 'js/home.js?v=61aca0ca', 'js/login.js?v=4a77a587', 'js/app.js?v=955285a7'];
 const CACHE = 'viva-' + VERSION, FONTS = 'viva-fonts';
 
 addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => skipWaiting())));
