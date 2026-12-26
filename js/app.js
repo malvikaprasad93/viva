@@ -13,5 +13,14 @@ const App = (() => { let off = null, cur = ''; const main = $('#main'), bar = $(
   addEventListener('hashchange', go); addEventListener('resize', () => nav(parse()[0])); addEventListener('viva-sync', () => /^(home|learn|topic|set|reports|history|interview)$/.test(parse()[0]) && draw()); document.fonts?.ready.then(() => nav(parse()[0]));
   addEventListener('viva-state', () => Store.who && who()); addEventListener('viva-out', async () => { await Store.logout(true); history.replaceState(null, '', '#home'); cur = 'login'; draw(); toast('Please log in again') });
   Store.resume().then(go); return {draw} })();
-/* sw.js keeps a copy of the site, so it can be installed like an app and opened without internet */
-if ('serviceWorker' in navigator && $('link[rel=manifest]')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* sw.js keeps a copy of the site, so it can be installed like an app and opened without internet.
+   A new version is looked for at every opening and every return to the app. It is shown at once if you have not touched anything yet,
+   otherwise when you leave the app or go to another page. A test, an interview or a login is never interrupted */
+if ('serviceWorker' in navigator && $('link[rel=manifest]')) { const sw = navigator.serviceWorker, busy = () => /^#(exam|practice|quiz|test|setup|room|words)/.test(location.hash) || !Store.who && $('#main').className === 'pg-login' && touched; let reg = null, fresh = false, touched = false, since = 0;
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => touched = true, true);
+  const swap = () => { if (fresh && !busy()) { fresh = false; location.reload() } };
+  /* once the new version is in place, the files named in its page are compared with the files in use, so nothing reloads without a reason */
+  const older = async () => { const w = sw.controller; while (w && w.state === 'activating') await new Promise(r => { w.addEventListener('statechange', r, {once: true}); setTimeout(r, 3000) }); const r = await caches.match('./'), h = r && await r.text(); return !!h && $$('script[src*="?v="],link[href*="?v="]').some(e => !h.includes(e.getAttribute('src') || e.getAttribute('href'))) };
+  sw.addEventListener('controllerchange', async () => { if (!await older().catch(() => false)) return; fresh = true; if (document.hidden || !touched && performance.now() - since < 2e4) swap() });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return swap(); touched = false; since = performance.now(); reg?.update().catch(() => {}) }); addEventListener('hashchange', swap);
+  addEventListener('load', () => sw.register('sw.js').then(r => reg = r).catch(() => {})) }
