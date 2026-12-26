@@ -41,7 +41,10 @@ const BITES_CSS = `
 .fin{align-items:center;justify-content:center;text-align:center;gap:14px;padding:30px}.fin p{color:var(--soft)}.bt{border:0;border-radius:99px;background:var(--a);color:var(--on);font-weight:600;padding:11px 22px}
 .nv{display:flex;align-items:center;gap:16px;color:var(--soft);font-size:14.5px}.nv button{width:46px;height:46px;border:0;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;color:var(--ink)}.nv button:disabled{opacity:.38;cursor:default}.nv .bk1 .ic{transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){.sp,.inn,.hd i::before{transition-duration:.01s!important}}
-.pile{height:min(600px,calc(100dvh - 212px));min-height:400px}.sp{will-change:auto}.bt.two{background:none;color:var(--a);box-shadow:inset 0 0 0 1.500px var(--line)}.bt{cursor:pointer}
+.pile{height:min(700px,calc(100dvh - 122px));min-height:400px}
+/* there are no arrows on the screen. These two are only for a keyboard and a screen reader */
+.nv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nv button{width:auto;height:auto}
+.sp{will-change:auto}.bt.two{background:none;color:var(--a);box-shadow:inset 0 0 0 1.500px var(--line)}.bt{cursor:pointer}
 .sl .asf{font-size:13px;color:var(--soft);line-height:1.3}
 .sh i{min-width:38px}.shk{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.shk li{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--soft)}.sh .shk i,.sh .shk li:nth-child(n) i{width:11px;height:11px;min-width:11px;border-radius:4px;background:var(--g)}.sh .shk li:nth-child(2) i{background:color-mix(in srgb,var(--g) 62%,var(--card))}.sh .shk li:nth-child(3) i{background:var(--gm)}
 .su2 span{flex:0 1 auto;min-width:min-content}.su2 small{white-space:normal}.su2.xs{font-size:16px;padding:12px 11px;letter-spacing:-.02em}
